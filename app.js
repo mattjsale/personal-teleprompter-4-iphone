@@ -152,8 +152,241 @@ previewBackBtn.addEventListener('click', () => {
 
 previewConfirmBtn.addEventListener('click', () => {
   scriptOverlay.classList.remove('active');
-  // TODO (next phase): hand scriptBlocks off to the teleprompter/recording screen
-  console.log('Confirmed script blocks:', scriptBlocks);
+  enterTeleprompterMode(scriptBlocks);
+});
+
+// ---------- Teleprompter + recording ----------
+
+const backToSetupBtn = document.getElementById('back-to-setup-btn');
+const teleprompterTextEl = document.getElementById('teleprompter-text');
+const teleprompterWrap = document.getElementById('teleprompter-text-wrap');
+const recTimerEl = document.getElementById('rec-timer');
+const navControls = document.getElementById('teleprompter-nav-controls');
+const prevBlockBtn = document.getElementById('prev-block-btn');
+const pauseResumeBtn = document.getElementById('pause-resume-btn');
+const nextBlockBtn = document.getElementById('next-block-btn');
+const recordBtn = document.getElementById('record-btn');
+const stopBtn = document.getElementById('stop-btn');
+const saveBtn = document.getElementById('save-btn');
+const discardBtn = document.getElementById('discard-btn');
+
+let blockEls = [];
+let activeBlockIndex = 0;
+let isPaused = false;
+let manualOffsetSec = 0; // added to real elapsed time; lets Prev/Next/pause "nudge" without affecting recording speed
+let recordStartMs = 0;
+let rafId = null;
+
+let recorder = null;
+let chunks = [];
+let recordedBlob = null;
+let wakeLock = null;
+
+function buildTeleprompterText(blocks) {
+  teleprompterTextEl.innerHTML = '';
+  const padTop = document.createElement('div');
+  padTop.style.height = '70vh';
+  teleprompterTextEl.appendChild(padTop);
+
+  blockEls = blocks.map((b) => {
+    const div = document.createElement('div');
+    div.className = 'tp-block';
+    const sectionEl = document.createElement('div');
+    sectionEl.className = 'tp-section';
+    sectionEl.textContent = b.section || '';
+    const textEl = document.createElement('div');
+    textEl.className = 'tp-text';
+    textEl.textContent = b.text;
+    div.appendChild(sectionEl);
+    div.appendChild(textEl);
+    teleprompterTextEl.appendChild(div);
+    return div;
+  });
+
+  const padBottom = document.createElement('div');
+  padBottom.style.height = '70vh';
+  teleprompterTextEl.appendChild(padBottom);
+}
+
+function getReadingLineY() {
+  return teleprompterWrap.clientHeight * 0.4;
+}
+
+function scrollToElapsed(elapsedSec) {
+  let idx = scriptBlocks.findIndex((b) => elapsedSec < b.endSec);
+  if (idx === -1) idx = scriptBlocks.length - 1;
+  if (idx !== activeBlockIndex) {
+    blockEls.forEach((el, i) => el.classList.toggle('current', i === idx));
+    activeBlockIndex = idx;
+  }
+
+  const b = scriptBlocks[idx];
+  const el = blockEls[idx];
+  const duration = Math.max(b.endSec - b.startSec, 0.1);
+  const progress = Math.min(Math.max((elapsedSec - b.startSec) / duration, 0), 1);
+  teleprompterWrap.scrollTop = el.offsetTop + progress * el.offsetHeight - getReadingLineY();
+}
+
+function currentElapsed() {
+  return manualOffsetSec + (Date.now() - recordStartMs) / 1000;
+}
+
+function tick() {
+  if (!isPaused) scrollToElapsed(currentElapsed());
+  rafId = requestAnimationFrame(tick);
+}
+
+function jumpToBlock(idx) {
+  if (idx < 0 || idx >= scriptBlocks.length) return;
+  manualOffsetSec = scriptBlocks[idx].startSec - (Date.now() - recordStartMs) / 1000;
+  scrollToElapsed(currentElapsed());
+}
+
+function setRecordPhase(phase) {
+  recordBtn.style.display = phase === 'ready' ? '' : 'none';
+  stopBtn.style.display = phase === 'recording' ? '' : 'none';
+  saveBtn.style.display = phase === 'review' ? '' : 'none';
+  discardBtn.style.display = phase === 'review' ? '' : 'none';
+  navControls.style.display = phase === 'recording' ? 'flex' : 'none';
+  recTimerEl.style.display = phase === 'recording' ? '' : 'none';
+  backToSetupBtn.style.display = phase === 'ready' ? '' : 'none';
+}
+
+function enterTeleprompterMode(blocks) {
+  document.body.classList.add('mode-teleprompter');
+  buildTeleprompterText(blocks);
+  activeBlockIndex = -1;
+  recordStartMs = Date.now();
+  manualOffsetSec = 0;
+  scrollToElapsed(0);
+  setRecordPhase('ready');
+}
+
+backToSetupBtn.addEventListener('click', () => {
+  document.body.classList.remove('mode-teleprompter');
+});
+
+prevBlockBtn.addEventListener('click', () => jumpToBlock(activeBlockIndex - 1));
+nextBlockBtn.addEventListener('click', () => jumpToBlock(activeBlockIndex + 1));
+
+pauseResumeBtn.addEventListener('click', () => {
+  if (!isPaused) {
+    isPaused = true;
+    pauseResumeBtn.textContent = 'Resume';
+  } else {
+    // keep elapsed continuous across the pause, regardless of how long it was paused
+    const frozenElapsed = currentElapsed();
+    isPaused = false;
+    manualOffsetSec = frozenElapsed - (Date.now() - recordStartMs) / 1000;
+    pauseResumeBtn.textContent = 'Pause';
+  }
+});
+
+function pickMimeType() {
+  const candidates = [
+    'video/mp4;codecs=h264,aac',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm'
+  ];
+  for (const c of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) return c;
+  }
+  return '';
+}
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+  } catch (err) { /* not fatal — screen may just dim/lock during a long take */ }
+}
+
+async function releaseWakeLock() {
+  if (wakeLock) {
+    try { await wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+}
+
+function updateRecTimer() {
+  const secs = Math.floor((Date.now() - recordStartMs) / 1000);
+  const m = Math.floor(secs / 60);
+  const s = String(secs % 60).padStart(2, '0');
+  recTimerEl.textContent = `${m}:${s}`;
+}
+let timerInterval = null;
+
+recordBtn.addEventListener('click', async () => {
+  chunks = [];
+  recordedBlob = null;
+  const mimeType = pickMimeType();
+  const recorderOpts = { videoBitsPerSecond: 10_000_000 };
+  if (mimeType) recorderOpts.mimeType = mimeType;
+
+  try {
+    recorder = new MediaRecorder(currentStream, recorderOpts);
+  } catch (err) {
+    cameraHud.textContent = 'Recorder error: ' + err.message;
+    return;
+  }
+  recorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+  recorder.onstop = () => {
+    const outType = recorder.mimeType || 'video/mp4';
+    recordedBlob = new Blob(chunks, { type: outType });
+  };
+
+  await requestWakeLock();
+
+  recordStartMs = Date.now();
+  manualOffsetSec = 0;
+  isPaused = false;
+  pauseResumeBtn.textContent = 'Pause';
+  activeBlockIndex = -1;
+  recorder.start();
+  tick();
+  timerInterval = setInterval(updateRecTimer, 250);
+
+  setRecordPhase('recording');
+});
+
+stopBtn.addEventListener('click', async () => {
+  recorder.stop();
+  cancelAnimationFrame(rafId);
+  clearInterval(timerInterval);
+  await releaseWakeLock();
+  setRecordPhase('review');
+});
+
+saveBtn.addEventListener('click', async () => {
+  if (!recordedBlob) return;
+  const ext = recordedBlob.type.includes('mp4') ? 'mp4' : 'webm';
+  const file = new File([recordedBlob], `teleprompter-${Date.now()}.${ext}`, { type: recordedBlob.type });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Teleprompter recording' });
+    } catch (err) { /* user cancelled the share sheet — not an error */ }
+  } else {
+    const url = URL.createObjectURL(recordedBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `teleprompter-${Date.now()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+});
+
+discardBtn.addEventListener('click', () => {
+  recordedBlob = null;
+  chunks = [];
+  activeBlockIndex = -1;
+  recordStartMs = Date.now();
+  manualOffsetSec = 0;
+  scrollToElapsed(0);
+  setRecordPhase('ready');
 });
 
 if ('serviceWorker' in navigator) {

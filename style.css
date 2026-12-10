@@ -64,6 +64,90 @@ button.primary { background: #0a84ff; }
 button:active { opacity: .7; }
 button:disabled { opacity: .35; }
 
+/* ---------- Teleprompter + recording ---------- */
+
+/* Default (setup mode): hide teleprompter-only elements */
+#back-to-setup-btn,
+#teleprompter-text-wrap,
+#reading-line,
+#rec-timer,
+#teleprompter-nav-controls,
+#teleprompter-record-controls {
+  display: none;
+}
+
+body.mode-teleprompter #setup-controls,
+body.mode-teleprompter #framing-grid {
+  display: none;
+}
+
+body.mode-teleprompter #teleprompter-text-wrap,
+body.mode-teleprompter #reading-line {
+  display: block;
+}
+
+#back-to-setup-btn {
+  position: absolute; z-index: 5;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); left: 14px;
+  width: auto; flex: none; padding: 8px 14px; font-size: 14px;
+  background: rgba(0,0,0,.5);
+}
+
+#teleprompter-text-wrap {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#teleprompter-text { position: relative; }
+
+.tp-block {
+  padding: 18px 20px; margin: 0 10px 18px;
+  opacity: .35; transition: opacity .15s ease;
+}
+.tp-block.current { opacity: 1; }
+.tp-section {
+  font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+  opacity: .6; margin-bottom: 6px;
+}
+.tp-text {
+  font-size: 30px; line-height: 1.35; font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9);
+}
+
+#reading-line {
+  position: absolute; left: 0; right: 0; top: 40%;
+  height: 2px; background: rgba(255,59,48,.8);
+  pointer-events: none;
+}
+
+#rec-timer {
+  position: absolute; z-index: 5;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); right: 14px;
+  width: auto; font-size: 20px; font-weight: 700; color: #ff3b30;
+}
+
+#teleprompter-nav-controls {
+  position: absolute; left: 0; right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 90px);
+  padding: 0 16px; gap: 8px;
+}
+#teleprompter-nav-controls button { font-size: 14px; padding: 10px; background: rgba(44,44,46,.85); }
+
+#teleprompter-record-controls {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  gap: 10px;
+  background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.75));
+}
+body.mode-teleprompter #teleprompter-record-controls { display: flex; }
+
+#stop-btn { background: #ff3b30; }
+#save-btn { background: #30d158; color: #000; }
+
+/* Which of Record/Stop/Save/Discard/Back show at each point is set
+   directly in JS (setRecordPhase) rather than here, since it depends
+   on more than one mode flag at once. */
+
 /* ---------- Script input overlay ---------- */
 
 #script-overlay {
