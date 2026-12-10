@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teleprompter-shell-v3';
+const CACHE_NAME = 'teleprompter-shell-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -27,8 +27,16 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first: always try to get the latest version when online, only
+// falling back to the cached copy if there's no connection.
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

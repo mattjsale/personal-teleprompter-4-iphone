@@ -160,6 +160,15 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js');
   });
+
+  // When a newly-pushed service worker takes over, reload once so the
+  // page itself picks up the latest HTML/CSS/JS automatically.
+  let hasReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hasReloaded) return;
+    hasReloaded = true;
+    window.location.reload();
+  });
 }
 
 startCamera(facingMode);
