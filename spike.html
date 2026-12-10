@@ -171,10 +171,10 @@ startBtn.addEventListener('click', async () => {
   chunks = [];
   recordedBlob = null;
   const mimeType = pickMimeType();
+  const recorderOpts = { videoBitsPerSecond: 10_000_000 }; // force a high bitrate — default was likely too low, causing compression blur
+  if (mimeType) recorderOpts.mimeType = mimeType;
   try {
-    recorder = mimeType
-      ? new MediaRecorder(stream, { mimeType })
-      : new MediaRecorder(stream);
+    recorder = new MediaRecorder(stream, recorderOpts);
   } catch (err) {
     log('MediaRecorder init error: ' + err.message);
     return;
@@ -191,6 +191,7 @@ startBtn.addEventListener('click', async () => {
     discardBtn.disabled = false;
   };
   recorder.onerror = (e) => log('Recorder error: ' + e.error);
+  log('Recorder actual videoBitsPerSecond: ' + recorder.videoBitsPerSecond);
 
   await requestWakeLock();
   recorder.start();
