@@ -84,7 +84,8 @@ function saveSettings(settings) {
 let currentSettings = loadSettings();
 applySettings(currentSettings);
 
-settingsBtn.addEventListener('click', () => settingsOverlay.classList.add('active'));
+function openSettings() { settingsOverlay.classList.add('active'); }
+settingsBtn.addEventListener('click', openSettings);
 settingsCloseBtn.addEventListener('click', () => settingsOverlay.classList.remove('active'));
 
 fontSizeRange.addEventListener('input', () => {
@@ -223,6 +224,7 @@ const navControls = document.getElementById('teleprompter-nav-controls');
 const prevBlockBtn = document.getElementById('prev-block-btn');
 const pauseResumeBtn = document.getElementById('pause-resume-btn');
 const nextBlockBtn = document.getElementById('next-block-btn');
+const settingsBtnTp = document.getElementById('settings-btn-tp');
 const recordBtn = document.getElementById('record-btn');
 const stopBtn = document.getElementById('stop-btn');
 const saveBtn = document.getElementById('save-btn');
@@ -329,6 +331,7 @@ backToSetupBtn.addEventListener('click', () => {
 
 prevBlockBtn.addEventListener('click', () => jumpToBlock(activeBlockIndex - 1));
 nextBlockBtn.addEventListener('click', () => jumpToBlock(activeBlockIndex + 1));
+settingsBtnTp.addEventListener('click', openSettings);
 
 pauseResumeBtn.addEventListener('click', () => {
   if (!isPaused) {
