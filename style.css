@@ -1,0 +1,78 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: #000; color: #fff;
+  font-family: -apple-system, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#app { position: relative; width: 100%; height: 100vh; height: 100dvh; }
+
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+}
+.screen.active { display: block; }
+
+/* ---------- Setup screen ---------- */
+
+#preview {
+  width: 100%; height: 100%; object-fit: cover; background: #111;
+}
+#preview.mirrored { transform: scaleX(-1); }
+
+#framing-grid {
+  position: absolute; inset: 0; pointer-events: none;
+}
+#framing-grid::before, #framing-grid::after {
+  content: ""; position: absolute; background: rgba(255,255,255,0.35);
+}
+/* vertical thirds */
+#framing-grid::before {
+  left: 33.333%; top: 0; width: 1px; height: 100%;
+  box-shadow: calc(33.333vw - 1px) 0 0 rgba(255,255,255,0.35);
+}
+#framing-grid .h-line {
+  position: absolute; left: 0; width: 100%; height: 1px;
+  background: rgba(255,255,255,0.35);
+}
+#framing-grid .h-line.top { top: 33.333%; }
+#framing-grid .h-line.bottom { top: 66.666%; }
+
+#camera-hud {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0));
+}
+
+#setup-controls {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex; gap: 10px;
+  background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.75));
+}
+
+button {
+  flex: 1 1 auto; padding: 15px 12px; font-size: 16px; font-weight: 600;
+  border: none; border-radius: 12px; color: #fff;
+  background: #2c2c2e;
+}
+button.primary { background: #0a84ff; }
+button:active { opacity: .7; }
+button:disabled { opacity: .35; }
+
+/* ---------- Stub / coming-soon overlay ---------- */
+
+#stub-overlay {
+  position: absolute; inset: 0; z-index: 10;
+  display: none;
+  background: rgba(0,0,0,.85);
+  align-items: center; justify-content: center;
+  flex-direction: column; text-align: center; padding: 2rem;
+}
+#stub-overlay.active { display: flex; }
+#stub-overlay p { opacity: .7; margin: .5rem 0 1.5rem; }
+#stub-overlay button { max-width: 200px; }

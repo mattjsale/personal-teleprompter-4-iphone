@@ -14,33 +14,32 @@
 <meta name="apple-mobile-web-app-title" content="Teleprompter">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 
-<style>
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; height: 100%;
-    background: #121214; color: #fff;
-    font-family: -apple-system, system-ui, sans-serif;
-  }
-  body {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 2rem; text-align: center;
-  }
-  h1 { font-size: 1.4rem; margin-bottom: .5rem; }
-  p { opacity: .7; margin: .25rem 0; }
-  a { color: #0a84ff; text-decoration: none; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Teleprompter</h1>
-<p>In development — app shell test.</p>
-<p><a href="spike.html">Open the feasibility spike test</a></p>
+<div id="app">
 
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js');
-    });
-  }
-</script>
+  <section id="setup-screen" class="screen active">
+    <video id="preview" autoplay muted playsinline></video>
+    <div id="framing-grid">
+      <div class="h-line top"></div>
+      <div class="h-line bottom"></div>
+    </div>
+    <div id="camera-hud">Loading camera...</div>
+    <div id="setup-controls">
+      <button id="flip-camera-btn">Flip Camera</button>
+      <button id="load-script-btn" class="primary">Load Script</button>
+    </div>
+
+    <div id="stub-overlay">
+      <h2>Script input</h2>
+      <p>Coming in the next build phase — xlsx upload and paste parsing.</p>
+      <button id="stub-close-btn">Back to camera</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
