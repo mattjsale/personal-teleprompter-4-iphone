@@ -1,9 +1,11 @@
-const CACHE_NAME = 'teleprompter-shell-v2';
+const CACHE_NAME = 'teleprompter-shell-v3';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './parser.js',
+  './vendor/xlsx.full.min.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

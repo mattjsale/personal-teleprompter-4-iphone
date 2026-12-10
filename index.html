@@ -31,15 +31,42 @@
       <button id="load-script-btn" class="primary">Load Script</button>
     </div>
 
-    <div id="stub-overlay">
-      <h2>Script input</h2>
-      <p>Coming in the next build phase — xlsx upload and paste parsing.</p>
-      <button id="stub-close-btn">Back to camera</button>
+    <div id="script-overlay">
+      <div id="script-source" class="script-sub active">
+        <h2>Load Script</h2>
+
+        <label class="file-btn" for="xlsx-input">Upload xlsx file</label>
+        <input type="file" id="xlsx-input" accept=".xlsx">
+
+        <div id="sheet-picker">
+          <p>Choose a sheet:</p>
+          <select id="sheet-select"></select>
+          <button id="sheet-confirm-btn" class="primary">Use this sheet</button>
+        </div>
+
+        <div class="divider">or paste</div>
+        <textarea id="paste-input" placeholder="Paste the Time + Say columns here (copied from Excel/Sheets)"></textarea>
+        <button id="parse-paste-btn">Parse pasted text</button>
+
+        <p id="parse-error" class="error"></p>
+        <button id="script-back-btn">Back to camera</button>
+      </div>
+
+      <div id="script-preview" class="script-sub">
+        <h2>Preview</h2>
+        <div id="preview-list"></div>
+        <div id="preview-actions">
+          <button id="preview-back-btn">Back</button>
+          <button id="preview-confirm-btn" class="primary">Confirm</button>
+        </div>
+      </div>
     </div>
   </section>
 
 </div>
 
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="parser.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -64,15 +64,50 @@ button.primary { background: #0a84ff; }
 button:active { opacity: .7; }
 button:disabled { opacity: .35; }
 
-/* ---------- Stub / coming-soon overlay ---------- */
+/* ---------- Script input overlay ---------- */
 
-#stub-overlay {
+#script-overlay {
   position: absolute; inset: 0; z-index: 10;
   display: none;
-  background: rgba(0,0,0,.85);
-  align-items: center; justify-content: center;
-  flex-direction: column; text-align: center; padding: 2rem;
+  background: #121214;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  overflow-y: auto;
 }
-#stub-overlay.active { display: flex; }
-#stub-overlay p { opacity: .7; margin: .5rem 0 1.5rem; }
-#stub-overlay button { max-width: 200px; }
+#script-overlay.active { display: block; }
+
+.script-sub { display: none; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; }
+.script-sub.active { display: flex; }
+
+#script-overlay h2 { margin: 0 0 .5rem; }
+
+.file-btn {
+  display: block; text-align: center;
+  padding: 14px; border-radius: 12px; background: #0a84ff;
+  font-weight: 600; cursor: pointer;
+}
+#xlsx-input { display: none; }
+
+#sheet-picker { display: none; flex-direction: column; gap: 8px; }
+#sheet-picker.active { display: flex; }
+#sheet-select {
+  padding: 12px; border-radius: 10px; border: none;
+  background: #2c2c2e; color: #fff; font-size: 16px;
+}
+
+.divider { text-align: center; opacity: .5; margin: .5rem 0; font-size: 14px; }
+
+#paste-input {
+  min-height: 110px; padding: 12px; border-radius: 10px; border: none;
+  background: #1c1c1e; color: #fff; font-size: 15px; resize: vertical;
+}
+
+.error { color: #ff6961; min-height: 1.2em; font-size: 14px; }
+
+#preview-list { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.preview-block {
+  background: #1c1c1e; border-radius: 10px; padding: 10px 12px;
+}
+.preview-block .meta { font-size: 12px; opacity: .55; margin-bottom: 4px; }
+.preview-block .text { font-size: 14px; line-height: 1.4; }
+
+#preview-actions { display: flex; gap: 10px; margin-top: 14px; }
