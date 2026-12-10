@@ -183,17 +183,25 @@ startBtn.addEventListener('click', async () => {
   recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) chunks.push(e.data);
   };
+  let recordStartMs = 0;
   recorder.onstop = () => {
     const outType = recorder.mimeType || 'video/mp4';
     recordedBlob = new Blob(chunks, { type: outType });
-    log(`Recording stopped. Blob size: ${(recordedBlob.size / 1024 / 1024).toFixed(2)} MB, type: ${outType}`);
+    const seconds = (Date.now() - recordStartMs) / 1000;
+    const actualMbps = ((recordedBlob.size * 8) / seconds / 1_000_000).toFixed(2);
+    hud.textContent =
+      `Requested bitrate: 10 Mbps\n` +
+      `Reported videoBitsPerSecond: ${(recorder.videoBitsPerSecond / 1_000_000).toFixed(2)} Mbps\n` +
+      `mimeType: ${outType}\n` +
+      `Actual encoded bitrate: ${actualMbps} Mbps (${(recordedBlob.size / 1024 / 1024).toFixed(2)} MB over ${seconds.toFixed(1)}s)`;
+    log(hud.textContent);
     saveBtn.disabled = false;
     discardBtn.disabled = false;
   };
   recorder.onerror = (e) => log('Recorder error: ' + e.error);
-  log('Recorder actual videoBitsPerSecond: ' + recorder.videoBitsPerSecond);
 
   await requestWakeLock();
+  recordStartMs = Date.now();
   recorder.start();
   startTimer();
   log('Recording started');
