@@ -12,7 +12,10 @@
     height: 100%; overflow: hidden;
   }
   #wrap { position: relative; width: 100%; height: 100%; }
-  video { width: 100%; height: 100%; object-fit: cover; background: #111; }
+  video {
+    width: 100%; height: 100%; object-fit: cover; background: #111;
+    transform: scaleX(-1); /* mirror the front-camera preview only; MediaRecorder still captures the unmirrored stream */
+  }
   #hud {
     position: absolute; top: 0; left: 0; right: 0;
     padding: 10px 12px; font-size: 13px; line-height: 1.5;
