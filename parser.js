@@ -26,9 +26,15 @@ function normalizeHeader(cell) {
 // rows: array of arrays (strings), as from XLSX.utils.sheet_to_json(ws, {header:1})
 // or from splitting pasted text on newlines/tabs.
 // Returns { blocks, error }. blocks: [{ startSec, endSec, section, text }]
+function countWords(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
 function parseScriptRows(rows) {
   let headerRowIndex = -1;
-  let timeCol = -1, sectionCol = -1, sayCol = -1;
+  let timeCol = -1, sectionCol = -1, sayCol = -1, wordsCol = -1;
 
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r] || [];
@@ -40,6 +46,7 @@ function parseScriptRows(rows) {
       timeCol = tIdx;
       sayCol = sIdx;
       sectionCol = normalized.indexOf('section');
+      wordsCol = normalized.indexOf('words');
       break;
     }
   }
@@ -62,11 +69,18 @@ function parseScriptRows(rows) {
     if (!range) break;
     if (!sayCell || String(sayCell).trim() === '') continue;
 
+    const text = String(sayCell).trim();
+    const wordsCellVal = wordsCol !== -1 ? parseInt(row[wordsCol], 10) : NaN;
+    const words = Number.isFinite(wordsCellVal) && wordsCellVal > 0 ? wordsCellVal : countWords(text);
+
     blocks.push({
+      originalStartSec: range.startSec,
+      originalEndSec: range.endSec,
       startSec: range.startSec,
       endSec: range.endSec,
       section: sectionCol !== -1 ? String(row[sectionCol] || '').trim() : '',
-      text: String(sayCell).trim()
+      text,
+      words
     });
   }
 
@@ -75,6 +89,23 @@ function parseScriptRows(rows) {
   }
 
   return { blocks, error: null };
+}
+
+// Recomputes each block's start/end time from its word count at a fixed
+// reading pace, instead of trusting the spreadsheet's (often rounded)
+// Time column — gives scroll pacing matched to how fast the user actually talks.
+function applyWpmPacing(blocks, wpm) {
+  let cursor = 0;
+  return blocks.map((b) => {
+    const durationSec = (b.words / wpm) * 60;
+    const paced = {
+      ...b,
+      startSec: cursor,
+      endSec: cursor + durationSec
+    };
+    cursor += durationSec;
+    return paced;
+  });
 }
 
 // Parses pasted clipboard text (TSV, as Excel/Sheets copy produces) into rows.

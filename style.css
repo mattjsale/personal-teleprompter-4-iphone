@@ -148,6 +148,18 @@ body.mode-teleprompter #teleprompter-record-controls { display: flex; }
    directly in JS (setRecordPhase) rather than here, since it depends
    on more than one mode flag at once. */
 
+#countdown-overlay {
+  position: absolute; inset: 0; z-index: 20;
+  display: none;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.55);
+}
+#countdown-overlay.active { display: flex; }
+#countdown-number {
+  font-size: 140px; font-weight: 800; color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+
 /* ---------- Script input overlay ---------- */
 
 #script-overlay {

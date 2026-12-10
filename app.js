@@ -89,14 +89,16 @@ function renderPreview(blocks) {
   });
 }
 
+const SPEAKING_WPM = 140; // fixed, not user-adjustable — matches the user's actual reading pace
+
 function acceptBlocks(blocks, error) {
   parseError.textContent = '';
   if (error) {
     parseError.textContent = error;
     return;
   }
-  scriptBlocks = blocks;
-  renderPreview(blocks);
+  scriptBlocks = applyWpmPacing(blocks, SPEAKING_WPM);
+  renderPreview(scriptBlocks);
   showScriptSub('script-preview');
 }
 
@@ -247,7 +249,10 @@ function setRecordPhase(phase) {
   stopBtn.style.display = phase === 'recording' ? '' : 'none';
   saveBtn.style.display = phase === 'review' ? '' : 'none';
   discardBtn.style.display = phase === 'review' ? '' : 'none';
-  navControls.style.display = phase === 'recording' ? 'flex' : 'none';
+  // Prev/Next are available both before recording (to pick a starting point)
+  // and during it; Pause only makes sense while actually recording.
+  navControls.style.display = (phase === 'recording' || phase === 'ready') ? 'flex' : 'none';
+  pauseResumeBtn.style.display = phase === 'recording' ? '' : 'none';
   recTimerEl.style.display = phase === 'recording' ? '' : 'none';
   backToSetupBtn.style.display = phase === 'ready' ? '' : 'none';
 }
@@ -316,7 +321,29 @@ function updateRecTimer() {
 }
 let timerInterval = null;
 
-recordBtn.addEventListener('click', async () => {
+const COUNTDOWN_SECONDS = 3; // fixed — not exposed as a setting
+const countdownOverlay = document.getElementById('countdown-overlay');
+const countdownNumberEl = document.getElementById('countdown-number');
+
+function runCountdown() {
+  return new Promise((resolve) => {
+    let n = COUNTDOWN_SECONDS;
+    countdownOverlay.classList.add('active');
+    countdownNumberEl.textContent = n;
+    const interval = setInterval(() => {
+      n -= 1;
+      if (n <= 0) {
+        clearInterval(interval);
+        countdownOverlay.classList.remove('active');
+        resolve();
+      } else {
+        countdownNumberEl.textContent = n;
+      }
+    }, 1000);
+  });
+}
+
+async function beginRecording() {
   chunks = [];
   recordedBlob = null;
   const mimeType = pickMimeType();
@@ -339,16 +366,24 @@ recordBtn.addEventListener('click', async () => {
 
   await requestWakeLock();
 
+  // Start from wherever Prev/Next left the view positioned, not always block 0
+  const startIdx = Math.max(activeBlockIndex, 0);
   recordStartMs = Date.now();
-  manualOffsetSec = 0;
+  manualOffsetSec = scriptBlocks[startIdx].startSec;
   isPaused = false;
   pauseResumeBtn.textContent = 'Pause';
-  activeBlockIndex = -1;
   recorder.start();
   tick();
   timerInterval = setInterval(updateRecTimer, 250);
 
   setRecordPhase('recording');
+}
+
+recordBtn.addEventListener('click', async () => {
+  recordBtn.disabled = true;
+  await runCountdown();
+  recordBtn.disabled = false;
+  beginRecording();
 });
 
 stopBtn.addEventListener('click', async () => {
@@ -382,10 +417,8 @@ saveBtn.addEventListener('click', async () => {
 discardBtn.addEventListener('click', () => {
   recordedBlob = null;
   chunks = [];
-  activeBlockIndex = -1;
-  recordStartMs = Date.now();
-  manualOffsetSec = 0;
-  scrollToElapsed(0);
+  // Deliberately leave the scroll position where it was when you stopped —
+  // use Prev/Next to pick where the next take should start from.
   setRecordPhase('ready');
 });
 
