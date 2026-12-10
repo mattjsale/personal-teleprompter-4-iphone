@@ -21,7 +21,15 @@ async function startCamera(mode) {
   cameraHud.textContent = 'Loading camera...';
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      // Turn off the call-oriented processing (echo cancellation, noise
+      // suppression, auto gain) iOS applies by default — it's tuned for
+      // voice calls and tends to make a close-talking room recording sound
+      // thin, "pumping," or processed. Plain, unprocessed mic audio instead.
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      },
       video: {
         facingMode: mode,
         width: { ideal: 1920 },
@@ -35,8 +43,13 @@ async function startCamera(mode) {
 
     const track = stream.getVideoTracks()[0];
     const s = track.getSettings();
+    const audioTrack = stream.getAudioTracks()[0];
+    const as = audioTrack ? audioTrack.getSettings() : null;
+    const audioLine = as
+      ? `audio: ${audioTrack.label || 'mic'}${as.sampleRate ? ' @ ' + as.sampleRate + 'Hz' : ''}${as.echoCancellation !== undefined ? ', echoCancel ' + as.echoCancellation : ''}`
+      : 'audio: none';
     cameraHud.textContent =
-      `${s.width}x${s.height} @ ${Math.round(s.frameRate)}fps — ${track.label || mode}`;
+      `${s.width}x${s.height} @ ${Math.round(s.frameRate)}fps — ${track.label || mode}\n${audioLine}`;
   } catch (err) {
     cameraHud.textContent = 'Camera error: ' + err.message;
   }
@@ -431,7 +444,7 @@ async function beginRecording() {
   chunks = [];
   recordedBlob = null;
   const mimeType = pickMimeType();
-  const recorderOpts = { videoBitsPerSecond: 10_000_000 };
+  const recorderOpts = { videoBitsPerSecond: 10_000_000, audioBitsPerSecond: 192_000 };
   if (mimeType) recorderOpts.mimeType = mimeType;
 
   try {
