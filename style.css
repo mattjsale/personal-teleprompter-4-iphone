@@ -1,3 +1,8 @@
+:root {
+  --tp-font-size: 30px;
+  --tp-overlay-darkness: 0;
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
@@ -64,10 +69,30 @@ button.primary { background: #0a84ff; }
 button:active { opacity: .7; }
 button:disabled { opacity: .35; }
 
+#settings-btn { flex: none; width: 54px; font-size: 20px; padding: 15px 0; }
+
+#settings-overlay {
+  position: absolute; inset: 0; z-index: 15;
+  display: none;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.6);
+}
+#settings-overlay.active { display: flex; }
+.settings-panel {
+  background: #1c1c1e; border-radius: 16px; padding: 20px;
+  width: calc(100% - 48px); max-width: 360px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.settings-panel h2 { margin: 0 0 8px; }
+.settings-label { font-size: 13px; opacity: .65; margin-top: 6px; }
+.settings-panel input[type="range"] { width: 100%; }
+.settings-panel button { margin-top: 10px; }
+
 /* ---------- Teleprompter + recording ---------- */
 
 /* Default (setup mode): hide teleprompter-only elements */
 #back-to-setup-btn,
+#teleprompter-backdrop,
 #teleprompter-text-wrap,
 #reading-line,
 #rec-timer,
@@ -81,6 +106,7 @@ body.mode-teleprompter #framing-grid {
   display: none;
 }
 
+body.mode-teleprompter #teleprompter-backdrop,
 body.mode-teleprompter #teleprompter-text-wrap,
 body.mode-teleprompter #reading-line {
   display: block;
@@ -110,8 +136,13 @@ body.mode-teleprompter #reading-line {
   opacity: .6; margin-bottom: 6px;
 }
 .tp-text {
-  font-size: 30px; line-height: 1.35; font-weight: 600;
+  font-size: var(--tp-font-size); line-height: 1.35; font-weight: 600;
   text-shadow: 0 1px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9);
+}
+
+#teleprompter-backdrop {
+  position: absolute; inset: 0; pointer-events: none;
+  background: rgba(0,0,0, calc(var(--tp-overlay-darkness) / 100));
 }
 
 #reading-line {

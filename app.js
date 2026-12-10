@@ -47,6 +47,54 @@ flipBtn.addEventListener('click', () => {
   startCamera(facingMode);
 });
 
+// ---------- Display settings (font size / overlay darkness), persisted ----------
+
+const settingsBtn = document.getElementById('settings-btn');
+const settingsOverlay = document.getElementById('settings-overlay');
+const settingsCloseBtn = document.getElementById('settings-close-btn');
+const fontSizeRange = document.getElementById('font-size-range');
+const overlayDarknessRange = document.getElementById('overlay-darkness-range');
+
+const DEFAULT_SETTINGS = { fontSize: 30, overlayDarkness: 0 };
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('tp-settings') || '{}');
+    return { ...DEFAULT_SETTINGS, ...saved };
+  } catch (e) {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function applySettings(settings) {
+  document.documentElement.style.setProperty('--tp-font-size', settings.fontSize + 'px');
+  document.documentElement.style.setProperty('--tp-overlay-darkness', settings.overlayDarkness);
+  fontSizeRange.value = settings.fontSize;
+  overlayDarknessRange.value = settings.overlayDarkness;
+}
+
+function saveSettings(settings) {
+  localStorage.setItem('tp-settings', JSON.stringify(settings));
+}
+
+let currentSettings = loadSettings();
+applySettings(currentSettings);
+
+settingsBtn.addEventListener('click', () => settingsOverlay.classList.add('active'));
+settingsCloseBtn.addEventListener('click', () => settingsOverlay.classList.remove('active'));
+
+fontSizeRange.addEventListener('input', () => {
+  currentSettings.fontSize = Number(fontSizeRange.value);
+  applySettings(currentSettings);
+  saveSettings(currentSettings);
+});
+
+overlayDarknessRange.addEventListener('input', () => {
+  currentSettings.overlayDarkness = Number(overlayDarknessRange.value);
+  applySettings(currentSettings);
+  saveSettings(currentSettings);
+});
+
 // ---------- Script input ----------
 
 const scriptSource = document.getElementById('script-source');

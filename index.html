@@ -28,11 +28,13 @@
     <div id="camera-hud">Loading camera...</div>
     <div id="setup-controls">
       <button id="flip-camera-btn">Flip Camera</button>
+      <button id="settings-btn">&#9881;</button>
       <button id="load-script-btn" class="primary">Load Script</button>
     </div>
 
     <button id="back-to-setup-btn">&larr; Back</button>
 
+    <div id="teleprompter-backdrop"></div>
     <div id="teleprompter-text-wrap">
       <div id="teleprompter-text"></div>
     </div>
@@ -54,6 +56,20 @@
 
     <div id="countdown-overlay">
       <div id="countdown-number">3</div>
+    </div>
+
+    <div id="settings-overlay">
+      <div class="settings-panel">
+        <h2>Display settings</h2>
+
+        <label class="settings-label">Text size</label>
+        <input type="range" id="font-size-range" min="20" max="44" step="1">
+
+        <label class="settings-label">Darken behind text</label>
+        <input type="range" id="overlay-darkness-range" min="0" max="80" step="5">
+
+        <button id="settings-close-btn" class="primary">Done</button>
+      </div>
     </div>
 
     <div id="script-overlay">
