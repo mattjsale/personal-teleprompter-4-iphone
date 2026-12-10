@@ -291,6 +291,7 @@ function getReadingLineY() {
 }
 
 function scrollToElapsed(elapsedSec) {
+  // Which block is "current" (for the highlight fade) is still per-block...
   let idx = scriptBlocks.findIndex((b) => elapsedSec < b.endSec);
   if (idx === -1) idx = scriptBlocks.length - 1;
   if (idx !== activeBlockIndex) {
@@ -298,11 +299,17 @@ function scrollToElapsed(elapsedSec) {
     activeBlockIndex = idx;
   }
 
-  const b = scriptBlocks[idx];
-  const el = blockEls[idx];
-  const duration = Math.max(b.endSec - b.startSec, 0.1);
-  const progress = Math.min(Math.max((elapsedSec - b.startSec) / duration, 0), 1);
-  teleprompterWrap.scrollTop = el.offsetTop + progress * el.offsetHeight - getReadingLineY();
+  // ...but the actual scroll position is one continuous function across the
+  // whole script (not reset per-block), so there's no jump at paragraph
+  // boundaries even though there's a visual gap between blocks.
+  const firstStart = scriptBlocks[0].startSec;
+  const lastEnd = scriptBlocks[scriptBlocks.length - 1].endSec;
+  const totalDuration = Math.max(lastEnd - firstStart, 0.1);
+  const firstTop = blockEls[0].offsetTop;
+  const lastEl = blockEls[blockEls.length - 1];
+  const totalHeight = lastEl.offsetTop + lastEl.offsetHeight - firstTop;
+  const progress = Math.min(Math.max((elapsedSec - firstStart) / totalDuration, 0), 1);
+  teleprompterWrap.scrollTop = firstTop + progress * totalHeight - getReadingLineY();
 }
 
 function currentElapsed() {
