@@ -2,11 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teleprompter</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#121214">
+
+<!-- iOS home screen install behavior -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teleprompter">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #121214; color: #fff;
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: .5rem; }
+  p { opacity: .7; margin: .25rem 0; }
+  a { color: #0a84ff; text-decoration: none; }
+</style>
 </head>
-<body style="font-family: system-ui, sans-serif; background:#000; color:#fff; padding:2rem;">
-<h1>Teleprompter (in development)</h1>
-<p><a href="spike.html" style="color:#0af;">Open the feasibility spike test</a></p>
+<body>
+<h1>Teleprompter</h1>
+<p>In development — app shell test.</p>
+<p><a href="spike.html">Open the feasibility spike test</a></p>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
 </body>
 </html>
