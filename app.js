@@ -104,6 +104,7 @@ wpmRange.addEventListener('input', () => {
   currentSettings.wpm = Number(wpmRange.value);
   applySettings(currentSettings);
   saveSettings(currentSettings);
+  repaceLoadedScript();
 });
 
 // ---------- Script input ----------
@@ -123,6 +124,7 @@ const previewBackBtn = document.getElementById('preview-back-btn');
 const previewConfirmBtn = document.getElementById('preview-confirm-btn');
 
 let workbook = null;
+let rawScriptBlocks = []; // parsed from the sheet, before WPM pacing is applied
 let scriptBlocks = [];
 
 function showScriptSub(id) {
@@ -154,9 +156,25 @@ function acceptBlocks(blocks, error) {
     parseError.textContent = error;
     return;
   }
-  scriptBlocks = applyWpmPacing(blocks, currentSettings.wpm);
+  rawScriptBlocks = blocks;
+  scriptBlocks = applyWpmPacing(rawScriptBlocks, currentSettings.wpm);
   renderPreview(scriptBlocks);
   showScriptSub('script-preview');
+}
+
+// Re-times the already-loaded script when the pace setting changes, so it
+// takes effect right away instead of only on the next script load.
+function repaceLoadedScript() {
+  if (rawScriptBlocks.length === 0) return;
+  scriptBlocks = applyWpmPacing(rawScriptBlocks, currentSettings.wpm);
+  if (document.getElementById('script-preview').classList.contains('active')) {
+    renderPreview(scriptBlocks);
+  }
+  if (document.body.classList.contains('mode-teleprompter')) {
+    // stay on the same paragraph rather than jumping to whatever paragraph
+    // the old absolute elapsed time now lands in under the new pacing
+    jumpToBlock(Math.max(activeBlockIndex, 0));
+  }
 }
 
 loadScriptBtn.addEventListener('click', () => {
