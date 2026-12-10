@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teleprompter-shell-v4';
+const CACHE_NAME = 'teleprompter-shell-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -28,10 +28,12 @@ self.addEventListener('activate', (event) => {
 });
 
 // Network-first: always try to get the latest version when online, only
-// falling back to the cached copy if there's no connection.
+// falling back to the cached copy if there's no connection. cache:'no-store'
+// bypasses the browser's own HTTP cache too, so a GitHub Pages
+// Cache-Control header can't silently serve a stale file on top of this.
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));

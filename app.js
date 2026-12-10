@@ -54,8 +54,10 @@ const settingsOverlay = document.getElementById('settings-overlay');
 const settingsCloseBtn = document.getElementById('settings-close-btn');
 const fontSizeRange = document.getElementById('font-size-range');
 const overlayDarknessRange = document.getElementById('overlay-darkness-range');
+const wpmRange = document.getElementById('wpm-range');
+const wpmValueEl = document.getElementById('wpm-value');
 
-const DEFAULT_SETTINGS = { fontSize: 30, overlayDarkness: 0 };
+const DEFAULT_SETTINGS = { fontSize: 30, overlayDarkness: 0, wpm: 140 };
 
 function loadSettings() {
   try {
@@ -71,6 +73,8 @@ function applySettings(settings) {
   document.documentElement.style.setProperty('--tp-overlay-darkness', settings.overlayDarkness);
   fontSizeRange.value = settings.fontSize;
   overlayDarknessRange.value = settings.overlayDarkness;
+  wpmRange.value = settings.wpm;
+  wpmValueEl.textContent = settings.wpm;
 }
 
 function saveSettings(settings) {
@@ -91,6 +95,12 @@ fontSizeRange.addEventListener('input', () => {
 
 overlayDarknessRange.addEventListener('input', () => {
   currentSettings.overlayDarkness = Number(overlayDarknessRange.value);
+  applySettings(currentSettings);
+  saveSettings(currentSettings);
+});
+
+wpmRange.addEventListener('input', () => {
+  currentSettings.wpm = Number(wpmRange.value);
   applySettings(currentSettings);
   saveSettings(currentSettings);
 });
@@ -137,15 +147,13 @@ function renderPreview(blocks) {
   });
 }
 
-const SPEAKING_WPM = 140; // fixed, not user-adjustable — matches the user's actual reading pace
-
 function acceptBlocks(blocks, error) {
   parseError.textContent = '';
   if (error) {
     parseError.textContent = error;
     return;
   }
-  scriptBlocks = applyWpmPacing(blocks, SPEAKING_WPM);
+  scriptBlocks = applyWpmPacing(blocks, currentSettings.wpm);
   renderPreview(scriptBlocks);
   showScriptSub('script-preview');
 }
